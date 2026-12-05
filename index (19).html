@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Asistente de Los Fresnos</title>
+<style>
+:root{--bg:#f4f6f3;--card:#fff;--text:#1d2a22;--muted:#5d6b62;--accent:#2f7d4f;--accent-text:#fff;--bubble-me:#2f7d4f;--bubble-me-text:#fff;--border:#d9e0da;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a16;--card:#1f2822;--text:#e8efe9;--muted:#9fb0a5;--accent:#4fb37a;--accent-text:#0e1a12;--bubble-me:#4fb37a;--bubble-me-text:#0e1a12;--border:#2f3b33}}
+:root[data-theme="dark"]{--bg:#141a16;--card:#1f2822;--text:#e8efe9;--muted:#9fb0a5;--accent:#4fb37a;--accent-text:#0e1a12;--bubble-me:#4fb37a;--bubble-me-text:#0e1a12;--border:#2f3b33}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:640px;margin:0 auto;padding:16px;display:flex;flex-direction:column;min-height:100vh}
+h1{font-size:1.25rem;margin:4px 0 2px}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 12px}
+#chat{flex:1;display:flex;flex-direction:column;gap:10px;padding:8px 0}
+.msg{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
+.bot{background:var(--card);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px}
+.me{background:var(--bubble-me);color:var(--bubble-me-text);align-self:flex-end;border-bottom-right-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.chip{border:1px solid var(--accent);background:transparent;color:var(--accent);padding:7px 12px;border-radius:999px;font-size:.88rem;cursor:pointer}
+.chip:active{background:var(--accent);color:var(--accent-text)}
+.bar{display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:8px 0 4px}
+input{flex:1;padding:12px;border-radius:12px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:1rem}
+button.send{padding:0 18px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-text);font-weight:600;font-size:1rem;cursor:pointer}
+.note{color:var(--muted);font-size:.78rem;text-align:center;margin:6px 0 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🏡 Asistente de Los Fresnos</h1>
+  <p class="sub">Preguntá y te respondo con la información oficial de la comisión.</p>
+  <div id="chat"></div>
+  <div class="chips" id="chips"></div>
+  <div class="bar">
+    <input id="q" type="text" placeholder="Escribí tu pregunta…" autocomplete="off" enterkeyhint="send">
+    <button class="send" id="go">Enviar</button>
+  </div>
+  <p class="note">Información orientativa según el reglamento y los avisos de la comisión. Si tu consulta no está acá, escribile a la comisión.</p>
+</div>
+
+<script>
+/* ============ DATOS EDITABLES ============ */
+var CONTACTO = "Escribile a algún miembro de la comisión.";
+
+var TEMAS = [
+  { titulo: "Serenos", chip: true,
+    claves: ["sereno","serenos","guardia","guardias","garita","vigilancia","seguridad","telefono","celular","milton","alejandro","lanche","franquero"],
+    respuesta: "👮 Serenos\n\n📱 Teléfono único: 11 2509 2965\n\nHorarios de lunes a sábado:\n• Milton: 7 a 13 hs\n• Alejandro Lanche: 19 a 7 hs\n• Franquero: horarios a convenir" },
+  { titulo: "Camiones y entregas", chip: true,
+    claves: ["camion","camiones","porton","flete","fletes","materiales","material","volquete","mudanza","guevara","arengreen","ingreso","entrada","entradas","recibir","pedido","pedidos","entrega","entregas","corralon","empresa","chofer","proveedor","envio","envios","encomienda","delivery","llave","avisar","aviso"],
+    respuesta: "🚚 Camiones, materiales y entregas\n\n• Ingreso de camiones: solo de 7 a 13 hs.\n• Se entra únicamente por el portón de servicio de la calle Guevara.\n• La llave de ese portón la manejan solamente los serenos.\n\nPara recibir materiales, un pedido o cualquier servicio, el propietario tiene que avisar antes a los serenos, llamando o escribiendo al 11 2509 2965, e informar:\n• Qué empresa o servicio va a ingresar\n• Si es posible, el nombre del chofer, del corralón o de la empresa\n• A qué lote va\n\nAsí el sereno se ocupa de abrir el portón de servicio.\n\nLa entrada principal del barrio es por calle Arengreen." },
+  { titulo: "Expensas", chip: true,
+    claves: ["expensa","expensas","precio","valor","cuota","pago","pagar","vencimiento","cuanto","alias","cbu","transferencia","deposito","mora","recargo","cuenta"],
+    respuesta: "💵 Expensas ordinarias: $40.000 por lote\n\nPago por transferencia o depósito:\n• Alias: ESPEJO.BECA.NIETA\n• CBU: 0070124820000011419262\n• Titular: Querandies Desarrollos Inmobiliarios S.R.L.\n• CUIT: 30-71757509-8\n• Banco Galicia\n\nSegún el reglamento, se abona hasta el día 15 del mes siguiente, y el atraso tiene un recargo del 1% diario.\n\nEl registro de pagos está en la planilla del link que figura en la descripción del grupo." },
+  { titulo: "Basura y poda", chip: true,
+    claves: ["residuo","residuos","basura","bolsa","bolsas","reciclaje","contenedor","contenedores","poda","pasto","pastos","ramas","yuyos","escombro","escombros","recolector","recoleccion"],
+    respuesta: "🗑️ Basura y poda\n\n• Los contenedores están junto a la entrada principal.\n• La basura va siempre en bolsa, nunca suelta.\n• Está prohibido tirar restos de poda o pasto cortado: el recolector no se los lleva.\n\nSi el pasto de un lote pasa los 30 cm, la administración puede cortarlo y cobrarle el gasto al propietario." },
+  { titulo: "Fuego y quema", chip: true,
+    claves: ["fuego","quemar","quema","humo","fogata","parrilla","asado","asados","incendio"],
+    respuesta: "🔥 Fuego\n\n• Está prohibido prender fuego dentro del barrio, salvo para la parrilla o un asado.\n• Quemar basura está prohibido." },
+  { titulo: "Animales", chip: true,
+    claves: ["animal","animales","perro","perros","gato","gatos","mascota","mascotas","maltrato","lastimar"],
+    respuesta: "🐾 Animales\n\n• Está prohibido lastimar o maltratar a los animales que viven en el barrio.\n• Las mascotas son bienvenidas mientras no generen ruidos, olores o molestias.\n• No se pueden dejar sueltas en espacios comunes." },
+  { titulo: "Gomeras y armas", 
+    claves: ["gomera","gomeras","arma","armas","perdigon","perdigones","aire","comprimido","gotcha"],
+    respuesta: "🚫 Gomeras y armas\n\nEstá totalmente prohibido el uso de gomeras y armas de perdigones dentro del barrio." },
+  { titulo: "Velocidad y estacionamiento",
+    claves: ["velocidad","kilometros","estacionar","estacionamiento","auto","autos","moto","motos","vehiculo","vehiculos","calle","calles","manejar","circular"],
+    respuesta: "🚗 Circulación\n\n• Velocidad máxima en calles internas: 20 km/h\n• No se puede dejar vehículos estacionados sobre las calles internas (tienen 7 metros de ancho).\n• Tampoco se pueden dejar materiales de construcción ni mercadería en calles o veredas." },
+  { titulo: "Obras y construcciones",
+    claves: ["obra","obras","construir","construccion","construcciones","casa","altura","pileta","piscina","prefabricada","contenedor","muro","medianera","pared"],
+    respuesta: "🏗️ Construcciones (según el reglamento)\n\n• Hasta planta baja y primer piso, con una altura máxima de 8 metros.\n• Se puede construir hasta el 60% del lote, sin contar la pileta.\n• No se permiten casas prefabricadas de madera, contenedores, casas rodantes ni colectivos.\n• No se pueden dejar obras a medio hacer a la vista.\n• Se debe dejar 1 metro libre de retiro de frente.\n• No se puede apoyar nada en el muro perimetral." },
+  { titulo: "Ruidos y fiestas",
+    claves: ["ruido","ruidos","musica","fiesta","fiestas","salon","alquiler","evento","eventos","molestia","molestias","vecino","tranquilidad"],
+    respuesta: "🔇 Convivencia\n\n• No se puede perturbar la tranquilidad de los vecinos.\n• Están prohibidas las fiestas comerciales y el alquiler del lote para fiestas o salón de eventos.\n• No se permiten actividades comerciales, de depósito, religiosas ni políticas." }
+];
+/* ====================================================================== */
+
+var chat = document.getElementById("chat");
+var chips = document.getElementById("chips");
+var input = document.getElementById("q");
+
+function limpiar(t){
+  return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9ñ\s]/g," ");
+}
+function agregar(texto, clase){
+  var d = document.createElement("div");
+  d.className = "msg " + clase;
+  d.textContent = texto;
+  chat.appendChild(d);
+  window.scrollTo({top: document.body.scrollHeight, behavior: "smooth"});
+}
+function buscar(pregunta){
+  var palabras = limpiar(pregunta).split(/\s+/).filter(Boolean);
+  var mejor = null, mejorPuntaje = 0;
+  TEMAS.forEach(function(t){
+    var p = 0;
+    palabras.forEach(function(w){
+      t.claves.forEach(function(c){
+        if (w === c) p += 2;
+        else if (w.length > 4 && (c.indexOf(w) === 0 || w.indexOf(c) === 0)) p += 1;
+      });
+    });
+    if (p > mejorPuntaje){ mejorPuntaje = p; mejor = t; }
+  });
+  return mejor;
+}
+function preguntar(texto){
+  texto = texto.trim();
+  if (!texto) return;
+  agregar(texto, "me");
+  var t = buscar(texto);
+  setTimeout(function(){
+    agregar(t ? t.respuesta : "No tengo esa información todavía. " + CONTACTO, "bot");
+  }, 250);
+  input.value = "";
+}
+document.getElementById("go").addEventListener("click", function(){ preguntar(input.value); });
+input.addEventListener("keydown", function(e){ if (e.key === "Enter") preguntar(input.value); });
+
+TEMAS.forEach(function(t){
+  if (!t.chip) return;
+  var b = document.createElement("button");
+  b.className = "chip";
+  b.textContent = t.titulo;
+  b.addEventListener("click", function(){ preguntar(t.titulo); });
+  chips.appendChild(b);
+});
+agregar("¡Hola! Soy el asistente del barrio. Preguntame por serenos, camiones, expensas, basura, normas del barrio y más.", "bot");
+</script>
+</body>
+</html>
